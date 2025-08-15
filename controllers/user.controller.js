@@ -74,33 +74,39 @@ export const userLogin = async (req, res) => {
             })
         }
         const token = jwt.sign({ id: user._id }, process.env.SECRET, { expiresIn: '1d' })
-        return res.status(202).cookie("token", token, { maxAge: 1 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'strict' }).json({
-            message: `welcome back ${user.fullName}`,
-            user,
-            success: true
-        })
+        return res
+            .status(200)
+            .cookie("token", token, {
+                maxAge: 24 * 60 * 60 * 1000,
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production', // true on deploy
+                sameSite: 'none' }).json({
+                message: `welcome back ${user.fullName}`,
+                user,
+                success: true
+            })
     } catch (error) {
         console.log(error);
     }
 }
 
 export const userLogout = async (req, res) => {
-  try {
-    return res
-      .status(200)
-      .cookie("token", "", {
-        maxAge: 0,
-        httpOnly: true,
-        sameSite: "strict"
-      })
-      .json({
-        message: "User logged out!",
-        success: true
-      });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Logout failed", success: false });
-  }
+    try {
+        return res
+            .status(200)
+            .cookie("token", "", {
+                maxAge: 0,
+                httpOnly: true,
+                sameSite: "strict"
+            })
+            .json({
+                message: "User logged out!",
+                success: true
+            });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Logout failed", success: false });
+    }
 };
 
 
@@ -120,7 +126,7 @@ export const updateProfile = async (req, res) => {
                 success: false
             })
         }
-        
+
         let reasume = ''
         let reasumeName = ''
         if (req.files?.file?.tempFilePath) {
